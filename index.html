@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slepenais Salavecis</title>
+<meta name="claude:search" content="A bilingual Latvian and Russian New Year Secret Santa (Secret Ded Moroz) draw for a family. The organizer types the names, adds pairs who should not draw each other, and gets one private link per person; nobody, including the organizer, sees the pairs. Each person opens their link and a golden tree ornament bursts into fireworks to reveal whom they give a present to. Midnight-blue night sky, gold ornament on a fir branch, fireworks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&family=Manrope:wght@400;600;800&subset=cyrillic,latin-ext&display=swap">
+<style>
+/* VOICE: festive New Year's Eve, elegant rather than cartoonish
+   IDEA: a glass tree ornament hanging at midnight; each link is a sealed ornament that bursts into fireworks
+   PICTURE: large navy-and-gold bauble engraved 2027 on a fir branch, starry sky, fireworks canvas
+   COLOUR and TYPE: midnight navy ground, gold leaf, fir green, champagne white; Cormorant Garamond + Manrope (Cyrillic and Latvian)
+   LAYOUT: one centred column; scene, title, then a glass card with the form or the reveal */
+:root{color-scheme:dark;--n0:#060b22;--n1:#0c1640;--n2:#16245e;--gold:#e9c46a;--gold2:#b8862f;--champ:#fbf3df;--ink:#eef0fb;--muted:#aab3d6;--line:rgba(233,196,106,.28);--glass:rgba(18,30,78,.62)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--n0)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16.5px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(1.4px 1.4px at 12% 18%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 72% 9%,#fff9 50%,transparent 51%),radial-gradient(1.6px 1.6px at 86% 34%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 33% 41%,#fff6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 55% 26%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 22% 63%,#fff5 50%,transparent 51%),radial-gradient(1.3px 1.3px at 91% 71%,#fff6 50%,transparent 51%),radial-gradient(120% 70% at 50% 0,var(--n2) 0,var(--n1) 45%,var(--n0) 100%);background-attachment:fixed}
+h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+.goldtxt{background:linear-gradient(180deg,#fff1c9 0,#e9c46a 45%,#b8862f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+button,input,select,textarea{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"></canvas>
+
+<style>
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px max(4vw,16px) 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:700;font-size:20px;color:var(--gold)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(6,11,34,.5)}
+.lang button{border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px;font-weight:800}
+.lang button[aria-pressed=true]{background:linear-gradient(180deg,#f3d58a,#c9973a);color:#1a1405}
+.scene{position:relative;margin:-6px calc(-1*max(4vw,16px)) 0;height:clamp(300px,58vw,400px)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sway{transform-origin:50% 22px;transform-box:view-box;animation:sway 5s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.ball{transition:transform .5s ease-in,opacity .45s ease-in;transform-origin:300px 232px;transform-box:view-box}
+.scene.burst .ball{transform:scale(1.25);opacity:0}
+.scene.burst .sway{animation:none}
+.hero{text-align:center;padding:0 0 22px;position:relative}
+.hero h1{font-size:clamp(42px,9vw,66px);font-weight:700}
+.hero .sub{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:clamp(20px,3.6vw,26px);color:var(--champ);margin:4px 0 0}
+.hero p.lede{max-width:33em;margin:12px auto 0;color:var(--muted)}
+</style>
+<div class="wrap">
+<div class="top">
+  <span class="brand" data-t="brand"></span>
+  <div class="lang" role="group" aria-label="Valoda / Язык"><button id="bLV" data-l="lv">LV</button><button id="bRU" data-l="ru">RU</button></div>
+</div>
+<div class="scene" id="scene">
+  <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
+    <defs>
+      <radialGradient id="bg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#3b56b8"/><stop offset=".45" stop-color="#1a2a72"/><stop offset="1" stop-color="#070d2c"/></radialGradient>
+      <linearGradient id="gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff0c4"/><stop offset=".5" stop-color="#e9c46a"/><stop offset="1" stop-color="#9c6d22"/></linearGradient>
+      <linearGradient id="gh" x1="0" x2="1"><stop offset="0" stop-color="#8a5f1c"/><stop offset=".35" stop-color="#f6dc96"/><stop offset=".6" stop-color="#d9ac4f"/><stop offset="1" stop-color="#7d5415"/></linearGradient>
+      <radialGradient id="glow"><stop offset="0" stop-color="#e9c46a" stop-opacity=".35"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></radialGradient>
+      <g id="needle" stroke-linecap="round" fill="none"><path d="M0 0l-9 24M0 0l9 24M0 0l-20 14M0 0l20 14M0 0l0 26" stroke="#174a37" stroke-width="3.4"/><path d="M0 0l-6 19M0 0l6 19M0 0l-15 11M0 0l15 11" stroke="#2e7756" stroke-width="2"/><path d="M0 0l-3 12M0 0l3 12" stroke="#5fa37f" stroke-width="1.2"/></g>
+      <g id="star"><path d="M0-7L2-2 7 0 2 2 0 7-2 2-7 0-2-2z" fill="#f6dc96"/></g>
+    </defs>
+    <path d="M-20 26C120 14 260 30 360 20S560 10 640 24" stroke="#3a2a1a" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g id="needles"></g>
+    <circle cx="96" cy="44" r="9" fill="#c0283a"/><circle cx="93" cy="41" r="3" fill="#fff" opacity=".5"/>
+    <circle cx="486" cy="40" r="8" fill="#e9c46a"/><circle cx="483" cy="37" r="2.6" fill="#fff" opacity=".6"/>
+    <use href="#star" x="120" y="140" opacity=".8"/><use href="#star" x="480" y="190" opacity=".7"/><use href="#star" x="70" y="290" opacity=".5"/><use href="#star" x="540" y="320" opacity=".6"/>
+    <g class="sway">
+      <line x1="300" y1="22" x2="300" y2="100" stroke="url(#gd)" stroke-width="2"/>
+      <g class="ball">
+        <circle cx="300" cy="232" r="150" fill="url(#glow)"/>
+        <ellipse cx="300" cy="99" rx="10" ry="8" fill="none" stroke="url(#gd)" stroke-width="3"/>
+        <rect x="278" y="104" width="44" height="26" rx="4" fill="url(#gh)"/>
+        <path d="M278 112h44M278 120h44" stroke="#7d5415" stroke-width="1.2" opacity=".6"/>
+        <circle cx="300" cy="232" r="106" fill="url(#bg)"/>
+        <path d="M197 205q103 22 206 0" stroke="url(#gh)" stroke-width="7" fill="none"/>
+        <path d="M197 262q103 22 206 0" stroke="url(#gh)" stroke-width="7" fill="none"/>
+        <path d="M199 216q101 20 202 0M199 252q101 20 202 0" stroke="#e9c46a" stroke-width="1" fill="none" stroke-dasharray="2 6" opacity=".8"/>
+        <text x="300" y="248" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-style="italic" font-weight="700" font-size="46" fill="url(#gd)">2027</text>
+        <use href="#star" x="244" y="170" opacity=".9"/><use href="#star" x="356" y="300" opacity=".8"/><use href="#star" x="350" y="168" opacity=".6" transform="scale(1)"/>
+        <ellipse cx="258" cy="180" rx="34" ry="20" fill="#fff" opacity=".16" transform="rotate(-30 258 180)"/>
+        <circle cx="246" cy="172" r="7" fill="#fff" opacity=".35"/>
+      </g>
+    </g>
+  </svg>
+</div>
+<div class="hero">
+  <h1 class="goldtxt" data-t="title"></h1>
+  <p class="sub" data-t="sub"></p>
+  <p class="lede" id="hLede" data-t="lede"></p>
+</div>
+</div>
+
+<style>
+.card{position:relative;z-index:1;max-width:720px;margin:0 auto 22px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:0 30px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}
+.card+.card{margin-top:0}
+.card h2{font-size:clamp(28px,5vw,36px);color:var(--champ);margin-bottom:4px}
+.step{display:grid;grid-template-columns:38px minmax(0,1fr);gap:0 14px;padding:20px 0;border-top:1px solid rgba(233,196,106,.14)}
+.step:first-of-type{border-top:0}
+.num{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:22px;color:#1a1405;background:linear-gradient(180deg,#f6dc96,#c08f35)}
+.step h3{margin:5px 0 2px;font-size:17px;font-weight:800;color:var(--champ)}
+.opt{font-weight:400;color:var(--muted);font-size:14px}
+.hint{color:var(--muted);font-size:15px;margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row>input,.row>select{flex:1 1 160px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid rgba(170,179,214,.35);border-radius:12px;padding:11px 14px;background:rgba(6,11,34,.55);color:var(--ink)}
+input::placeholder,textarea::placeholder{color:#7d87b3}
+select option{background:#0c1640}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+textarea{min-height:76px;resize:vertical}
+label{display:block;font-weight:800;font-size:14px;margin:10px 0 5px;color:var(--champ)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 14px}
+.btn{border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 18px;font-weight:800;cursor:pointer;background:rgba(233,196,106,.1);color:var(--champ);transition:background .2s,transform .1s}
+.btn:hover{background:rgba(233,196,106,.2)}.btn:active{transform:translateY(1px)}
+.btn.gold{border:0;background:linear-gradient(180deg,#f6dc96 0,#e2b85a 50%,#b8862f 100%);color:#1a1405;box-shadow:0 8px 24px rgba(233,196,106,.25)}
+.btn.big{width:100%;min-height:60px;font-size:19px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{display:flex;align-items:center;gap:6px;background:rgba(233,196,106,.12);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px;font-weight:600}
+.chips button{border:0;background:rgba(255,255,255,.1);color:var(--ink);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:17px;line-height:1}
+.chips li.empty{background:none;border:0;padding:0;color:var(--muted);font-style:italic;font-weight:400}
+.err{color:#ff9aa8;font-weight:800;min-height:1.4em;margin:10px 0 0}
+</style>
+<section class="card" id="setup" hidden>
+  <h2 data-t="setupH"></h2>
+  <div class="step"><span class="num">1</span><div>
+    <h3 data-t="s1"></h3><p class="hint" data-t="s1h"></p>
+    <form class="row" id="fName"><input id="iName" maxlength="40" autocomplete="off" data-ph="namePh"><button class="btn" data-t="add"></button></form>
+    <ul class="chips" id="names"></ul></div></div>
+  <div class="step"><span class="num">2</span><div>
+    <h3><span data-t="s2"></span> <span class="opt" data-t="optional"></span></h3><p class="hint" data-t="s2h"></p>
+    <form class="row" id="fEx"><select id="exA" aria-label="1"></select><select id="exB" aria-label="2"></select><button class="btn" data-t="add"></button></form>
+    <ul class="chips" id="exList"></ul></div></div>
+  <div class="step"><span class="num">3</span><div>
+    <h3><label for="iNote" style="display:inline;margin:0;font-size:inherit" data-t="s3"></label> <span class="opt" data-t="optional"></span></h3>
+    <p class="hint" data-t="s3h"></p>
+    <textarea id="iNote" maxlength="160" data-ph="notePh"></textarea></div></div>
+  <div class="step"><span class="num">4</span><div>
+    <h3 data-t="s4"></h3><p class="hint" data-t="s4h"></p>
+    <input id="iBase" type="url" inputmode="url" placeholder="https://…"></div></div>
+  <p class="err" id="err" role="alert"></p>
+  <button class="btn gold big" id="bDraw" data-t="draw"></button>
+</section>
+
+<style>
+.res{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.res li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 12px 12px 16px;background:rgba(6,11,34,.45);border:1px solid rgba(233,196,106,.18);border-radius:16px}
+.res .who{flex:1 1 140px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.res .who::before{content:"";width:12px;height:14px;border-radius:50% 50% 50% 50%/45% 45% 55% 55%;background:radial-gradient(circle at 35% 30%,#f6dc96,#b8862f);flex:none}
+.res .done{color:var(--gold);font-size:14px;font-weight:800}
+.warn{display:flex;gap:10px;background:rgba(233,196,106,.1);border:1px solid var(--line);padding:12px 14px;border-radius:12px;margin:14px 0 0;font-size:15px;color:var(--champ)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+</style>
+<section class="card" id="results" hidden>
+  <h2 data-t="resH"></h2>
+  <p class="hint" data-t="resP"></p>
+  <p class="warn" data-t="resWarn"></p>
+  <ul class="res" id="resList"></ul>
+  <div id="fb" hidden><label for="fbText" data-t="fbL"></label><textarea id="fbText" readonly></textarea></div>
+  <div class="acts"><button class="btn" id="bEdit" data-t="edit"></button><button class="btn" id="bRedraw" data-t="redraw"></button></div>
+  <p class="hint" style="margin-top:10px" data-t="redrawH"></p>
+</section>
+
+<section class="card" id="codeBox" hidden>
+  <h2 data-t="codeH" style="font-size:26px"></h2>
+  <p class="hint" data-t="codeP"></p>
+  <form class="row" id="fCode"><input id="iCode" autocomplete="off" data-ph="codePh"><button class="btn" data-t="open"></button></form>
+  <p class="err" id="codeErr" role="alert"></p>
+</section>
+
+<style>
+.reveal{text-align:center}
+.reveal .q{font-size:clamp(30px,6vw,40px);color:var(--champ);margin:0 0 6px}
+.reveal .acts{justify-content:center}
+.tagbox{margin:4px auto 0;max-width:460px;padding:26px 22px 22px;border-radius:18px;background:linear-gradient(160deg,rgba(233,196,106,.16),rgba(233,196,106,.04));border:1px solid rgba(233,196,106,.5);position:relative}
+.tagbox::before,.tagbox::after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--gold);opacity:.7}
+.tagbox::before{top:8px;left:8px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.tagbox::after{bottom:8px;right:8px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.tagbox .to{color:var(--muted);font-weight:800;font-size:15px}
+.tagbox .nm{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(46px,11vw,76px);line-height:1.05;overflow-wrap:anywhere;padding:4px 0}
+#shown:not([hidden]) .tagbox{animation:rise .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.94)}}
+.facts{display:grid;max-width:460px;margin:18px auto 0;text-align:start;padding:0}
+.facts div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid rgba(233,196,106,.15);padding:9px 2px}
+.facts dt{color:var(--muted);font-weight:600}.facts dd{margin:0;text-align:end;font-weight:800;color:var(--champ)}
+.secret{margin:20px 0 0;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:24px;color:var(--gold)}
+</style>
+<section class="card reveal" id="who" hidden>
+  <h2 class="q" id="whoQ"></h2>
+  <p class="hint" data-t="whoP"></p>
+  <div class="acts"><button class="btn gold big" id="bYes"></button></div>
+  <div class="acts"><button class="btn" id="bNo"></button></div>
+  <p class="err" id="notMe" hidden data-t="notMe"></p>
+</section>
+
+<section class="card reveal" id="shown" hidden>
+  <div class="tagbox"><div class="to" data-t="giveTo"></div><div class="nm goldtxt" id="rName"></div></div>
+  <dl class="facts" id="facts"></dl>
+  <p class="secret" data-t="secret"></p>
+  <div class="acts"><button class="btn" id="bHide" data-t="hide"></button><button class="btn" id="bNew" data-t="newGame"></button></div>
+</section>
+<div style="height:40px"></div>
+
+<script>
+{
+const T={
+lv:{brand:"Jaunais gads 2027",title:"Slepenais Salavecis",sub:"Jaungada dāvanu izloze ģimenei",
+lede:"Ieraksti ģimenes vārdus un nospied «Izlozēt». Katrs saņems savu slepeno saiti. Vari spēlēt arī pats: pārus neredz neviens, arī organizators ne.",
+ledeP:"Tev ir slepens Jaungada uzdevums. Atver eglītes bumbu, kad neviens neskatās pār plecu.",
+setupH:"Sagatavo izlozi",optional:"(nav obligāti)",s1:"Dalībnieki",s1h:"Ieraksti katru vārdu un nospied «Pievienot». Vajag vismaz 3 cilvēkus.",namePh:"Vārds, piem., Anna",add:"Pievienot",
+s2:"Kas kuram nedāvina",s2h:"Piemēram, vīrs un sieva. Šie cilvēki neizlozēs viens otru.",noEx:"Izņēmumu nav.",noNames:"Vēl nav neviena dalībnieka.",
+s3:"Piezīme visiem",s3h:"Šo tekstu katrs redzēs pēc dāvanas atvēršanas.",notePh:"Dāvanas liekam zem eglītes līdz pusnaktij",
+s4:"Spēles adrese",s4h:"Šīs lapas saite, ko atvērs tavi radi. GitHub Pages to ieraksta pati.",
+draw:"Izlozēt",errFew:"Vajag vismaz 3 dalībniekus.",errDup:"Šis vārds jau ir sarakstā.",errBase:"Ieraksti spēles adresi (saiti, sākot ar https://).",errImp:"Ar šiem izņēmumiem izloze nav iespējama. Noņem kādu izņēmumu.",errSame:"Izvēlies divus dažādus cilvēkus.",
+resH:"Izloze gatava!",resP:"Nosūti katram viņa ziņu (piem., WhatsApp vai e-pastā). Ziņā ir teksts latviešu un krievu valodā un personīgā saite.",
+resWarn:"Neatver citu cilvēku saites, citādi noslēpums būs zudis. Savējo atver tāpat kā visi pārējie.",
+copyMsg:"Kopēt ziņu",copyLink:"Kopēt saiti",copied:"Nokopēts!",fbL:"Nokopē šo tekstu pats:",
+edit:"Labot dalībniekus",redraw:"Izlozēt no jauna",redrawH:"Ja izlozē no jauna, vecās saites joprojām rādīs veco izlozi. Tad izsūti tikai jaunās saites.",
+redrawQ:"Tiešām? Nospied vēlreiz, lai apstiprinātu",
+codeH:"Saņēmi saiti vai kodu?",codeP:"Ja saite neatvērās pareizi, ielīmē to šeit.",codePh:"Ielīmē saiti vai kodu",open:"Atvērt",badCode:"Šo kodu nevar nolasīt. Pārbaudi, vai nokopēji visu saiti.",
+hello:n=>`Sveiks, ${n}!`,yes:n=>`Jā, esmu ${n}. Atvērt`,no:n=>`Neesmu ${n}`,
+whoP:"Šis ir tavs slepenais Jaungada uzdevums. Pārliecinies, ka neviens neskatās pār plecu.",notMe:"Tad aizver šo lapu, tā nav paredzēta tev.",
+giveTo:"Tu dāvini dāvanu",secret:"Laimīgu Jauno gadu! Nevienam nestāsti.",hide:"Paslēpt",newGame:"Izveidot savu izlozi",
+fNote:"Piezīme",
+msgLV:g=>`Sveiks, ${g}! Šī ir tava Slepenā Salaveča saite. Atver to, kad neviens neskatās:`},
+ru:{brand:"Новый год 2027",title:"Тайный Дед Мороз",sub:"Новогодняя жеребьёвка подарков для семьи",
+lede:"Впишите имена членов семьи и нажмите «Жеребьёвка». Каждый получит свою тайную ссылку. Организатор тоже может играть: пары не видит никто, даже он.",
+ledeP:"У тебя тайное новогоднее задание. Открой ёлочный шар, когда никто не смотрит.",
+setupH:"Подготовка жеребьёвки",optional:"(необязательно)",s1:"Участники",s1h:"Впишите каждое имя и нажмите «Добавить». Нужно минимум 3 человека.",namePh:"Имя, напр., Анна",add:"Добавить",
+s2:"Кто кому не дарит",s2h:"Например, муж и жена. Эти люди не вытянут друг друга.",noEx:"Исключений нет.",noNames:"Пока нет ни одного участника.",
+s3:"Заметка для всех",s3h:"Этот текст каждый увидит после открытия подарка.",notePh:"Подарки кладём под ёлку до полуночи",
+s4:"Адрес игры",s4h:"Ссылка на эту страницу, которую откроют родные. На GitHub Pages она вписывается сама.",
+draw:"Жеребьёвка",errFew:"Нужно минимум 3 участника.",errDup:"Это имя уже есть в списке.",errBase:"Впишите адрес игры (ссылка, начинающаяся с https://).",errImp:"С такими исключениями жеребьёвка невозможна. Уберите какое-нибудь исключение.",errSame:"Выберите двух разных людей.",
+resH:"Жеребьёвка готова!",resP:"Отправьте каждому его сообщение (напр., в WhatsApp или по почте). В сообщении текст на латышском и русском и личная ссылка.",
+resWarn:"Не открывайте чужие ссылки, иначе тайна раскроется. Свою откройте так же, как все.",
+copyMsg:"Копировать сообщение",copyLink:"Копировать ссылку",copied:"Скопировано!",fbL:"Скопируйте этот текст вручную:",
+edit:"Изменить участников",redraw:"Провести заново",redrawH:"При новой жеребьёвке старые ссылки продолжат показывать старый результат. Тогда отправьте только новые ссылки.",
+redrawQ:"Точно? Нажмите ещё раз для подтверждения",
+codeH:"Получили ссылку или код?",codeP:"Если ссылка открылась неправильно, вставьте её сюда.",codePh:"Вставьте ссылку или код",open:"Открыть",badCode:"Не удаётся прочитать код. Проверьте, что скопирована вся ссылка.",
+hello:n=>`Привет, ${n}!`,yes:n=>`Да, я ${n}. Открыть`,no:n=>`Я не ${n}`,
+whoP:"Это твоё тайное новогоднее задание. Убедись, что никто не смотрит через плечо.",notMe:"Тогда закройте эту страницу, она не для вас.",
+giveTo:"Ты даришь подарок",secret:"С Новым годом! Никому не рассказывай.",hide:"Скрыть",newGame:"Создать свою жеребьёвку",
+fNote:"Заметка",
+msgRU:g=>`Привет, ${g}! Это твоя ссылка Тайного Деда Мороза. Открой её, когда никто не смотрит:`}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get("ss-lang")||((navigator.language||"").toLowerCase().startsWith("ru")?"ru":"lv");
+const t=k=>T[lang][k];
+let st=Object.assign({names:[],ex:[],event:"",budget:"",date:"",note:"",base:"",links:null},store.get("ss-draft-v1")||{});
+let cur=null,confirmRedraw=false;
+
+/* needles along the branch */
+{let h="";for(let r=0;r<2;r++)for(let x=-10+r*9;x<=620;x+=18){const y=18+r*6+Math.sin(x/70)*4,s=.8+((x*13+r*7)%10)/25;h+=`<use href="#needle" transform="translate(${x} ${y}) rotate(${(x*37+r*50)%40-20}) scale(${s})"/>`}$("needles").innerHTML=h}
+
+/* encoding: salted xorshift scramble, hex so it survives any URL */
+const hex=a=>Array.from(a,b=>b.toString(16).padStart(2,"0")).join("");
+function ks(seed,n){let x=seed>>>0||0x9e3779b9;const o=new Uint8Array(n);for(let i=0;i<n;i++){x^=x<<13;x>>>=0;x^=x>>>17;x^=x<<5;x>>>=0;o[i]=x&255}return o}
+function enc(obj){const b=new TextEncoder().encode(JSON.stringify(obj));const s=crypto.getRandomValues(new Uint8Array(4));const k=ks(((s[0]<<24)|(s[1]<<16)|(s[2]<<8)|s[3])>>>0,b.length);return "s"+hex(s)+hex(b.map((v,i)=>v^k[i]))}
+function dec(code){code=String(code||"").trim();const h=code.includes("#")?code.split("#").pop():code;
+  if(!/^s([0-9a-f]{2}){5,}$/i.test(h))return null;const a=new Uint8Array(h.slice(1).match(/../g).map(x=>parseInt(x,16)));
+  const s=a.slice(0,4),b=a.slice(4),k=ks(((s[0]<<24)|(s[1]<<16)|(s[2]<<8)|s[3])>>>0,b.length);
+  try{const o=JSON.parse(new TextDecoder().decode(b.map((v,i)=>v^k[i])));return o&&o.g&&o.r?o:null}catch(e){return null}}
+
+/* draw: random permutation, nobody draws self or an excluded partner */
+function drawPairs(names,ex){const bad=(a,b)=>a===b||ex.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+  for(let n=0;n<20000;n++){const p=names.slice();for(let i=p.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[p[i],p[j]]=[p[j],p[i]]}
+    if(p.every((r,i)=>!bad(names[i],r)))return p}return null}
+
+function save(){store.set("ss-draft-v1",st)}
+function render(){
+  document.documentElement.lang=lang;document.title=t("title");$("bLV").setAttribute("aria-pressed",lang==="lv");$("bRU").setAttribute("aria-pressed",lang==="ru");
+  document.querySelectorAll("[data-t]").forEach(e=>{const v=t(e.dataset.t);if(typeof v==="string")e.textContent=v});
+  document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));
+  if(cur){$("hLede").textContent=t("ledeP");$("whoQ").textContent=t("hello")(cur.g);$("bYes").textContent=t("yes")(cur.g);$("bNo").textContent=t("no")(cur.g);
+    $("rName").textContent=cur.r;
+    $("facts").innerHTML=[["fNote",cur.n]].filter(x=>x[1]).map(([k,v])=>`<div><dt>${esc(t(k))}</dt><dd>${esc(v)}</dd></div>`).join("");return}
+  $("names").innerHTML=st.names.length?st.names.map((n,i)=>`<li>${esc(n)}<button type="button" data-rm="${i}" aria-label="×">×</button></li>`).join(""):`<li class="empty">${esc(t("noNames"))}</li>`;
+  const opts=st.names.map(n=>`<option>${esc(n)}</option>`).join("");$("exA").innerHTML=opts;$("exB").innerHTML=opts;if(st.names[1])$("exB").selectedIndex=1;
+  $("exList").innerHTML=st.ex.length?st.ex.map(([a,b],i)=>`<li>${esc(a)} ⇄ ${esc(b)}<button type="button" data-rx="${i}" aria-label="×">×</button></li>`).join(""):`<li class="empty">${esc(t("noEx"))}</li>`;
+  if(st.links)$("resList").innerHTML=st.links.map((l,i)=>`<li><span class="who">${esc(l.g)}</span><span class="done" id="ok${i}"></span><button class="btn gold" data-msg="${i}">${esc(t("copyMsg"))}</button><button class="btn" data-lnk="${i}">${esc(t("copyLink"))}</button></li>`).join("")}
+function show(){const has=!!cur;$("setup").hidden=has||!!st.links;$("results").hidden=has||!st.links;$("codeBox").hidden=has;$("who").hidden=!has;$("shown").hidden=true;$("scene").classList.remove("burst");render()}
+
+/* organizer */
+$("fName").addEventListener("submit",e=>{e.preventDefault();const v=$("iName").value.trim().replace(/\s+/g," ");if(!v)return;
+  if(st.names.some(n=>n.toLowerCase()===v.toLowerCase())){$("err").textContent=t("errDup");return}
+  st.names.push(v);$("iName").value="";$("err").textContent="";save();render();$("iName").focus()});
+$("names").addEventListener("click",e=>{const i=e.target.dataset.rm;if(i==null)return;const n=st.names.splice(+i,1)[0];st.ex=st.ex.filter(p=>!p.includes(n));save();render()});
+$("fEx").addEventListener("submit",e=>{e.preventDefault();const a=$("exA").value,b=$("exB").value;if(!a||!b)return;if(a===b){$("err").textContent=t("errSame");return}
+  if(!st.ex.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a)))st.ex.push([a,b]);$("err").textContent="";save();render()});
+$("exList").addEventListener("click",e=>{const i=e.target.dataset.rx;if(i==null)return;st.ex.splice(+i,1);save();render()});
+const F={iNote:"note",iBase:"base"};
+if(!st.base){try{if(window.top===window&&/^https?:/.test(location.protocol))st.base=location.href.split("#")[0]}catch(e){}}
+Object.keys(F).forEach(id=>{$(id).value=st[F[id]]||"";$(id).addEventListener("input",()=>{st[F[id]]=$(id).value;save()})});
+
+function doDraw(){const err=$("err");err.textContent="";
+  if(st.names.length<3){err.textContent=t("errFew");return}
+  const base=(st.base||"").trim().split("#")[0];if(!/^https?:\/\/\S+$/.test(base)){err.textContent=t("errBase");$("iBase").focus();return}
+  const p=drawPairs(st.names,st.ex);if(!p){err.textContent=t("errImp");return}
+  st.links=st.names.map((g,i)=>({g,url:base+"#"+enc({g,r:p[i],n:(st.note||"").trim()})}));
+  save();show();burstAt(innerWidth/2,innerHeight*.3,3);window.scrollTo({top:$("results").offsetTop-20,behavior:"smooth"})}
+$("bDraw").addEventListener("click",doDraw);
+$("bEdit").addEventListener("click",()=>{$("setup").hidden=false;$("results").hidden=true});
+$("bRedraw").addEventListener("click",()=>{if(!confirmRedraw){confirmRedraw=true;$("bRedraw").textContent=t("redrawQ");setTimeout(()=>{confirmRedraw=false;$("bRedraw").textContent=t("redraw")},5000);return}confirmRedraw=false;doDraw()});
+
+function message(l){return "LV: "+T.lv.msgLV(l.g)+"\nRU: "+T.ru.msgRU(l.g)+"\n\n"+l.url}
+async function copy(text,i){try{await navigator.clipboard.writeText(text);$("fb").hidden=true;const o=$("ok"+i);o.textContent=t("copied");setTimeout(()=>o.textContent="",2200)}
+  catch(e){$("fb").hidden=false;$("fbText").value=text;$("fbText").focus();$("fbText").select()}}
+$("resList").addEventListener("click",e=>{const m=e.target.dataset.msg,k=e.target.dataset.lnk;if(m!=null)copy(message(st.links[+m]),+m);if(k!=null)copy(st.links[+k].url,+k)});
+
+/* participant */
+function openCode(c){const o=dec(c);if(!o)return false;cur=o;show();return true}
+$("fCode").addEventListener("submit",e=>{e.preventDefault();if(!openCode($("iCode").value))$("codeErr").textContent=t("badCode")});
+$("bYes").addEventListener("click",()=>{const sc=$("scene"),r=sc.querySelector(".ball circle:nth-of-type(2)").getBoundingClientRect();
+  sc.classList.add("burst");burstAt(r.left+r.width/2,r.top+r.height/2,5,true);
+  setTimeout(()=>{$("who").hidden=true;$("shown").hidden=false},450)});
+$("bNo").addEventListener("click",()=>{$("notMe").hidden=false});
+$("bHide").addEventListener("click",()=>{$("shown").hidden=true;$("who").hidden=false;$("notMe").hidden=true;$("scene").classList.remove("burst")});
+$("bNew").addEventListener("click",()=>{cur=null;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}show()});
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{lang=b.dataset.l;store.set("ss-lang",lang);render()}));
+function fromHash(){const h=location.hash.slice(1);if(h&&openCode(h))return;cur=null;show()}
+window.addEventListener("hashchange",fromHash);fromHash();
+
+/* fireworks */
+const cv=$("fx"),cx=cv.getContext("2d"),still=matchMedia("(prefers-reduced-motion: reduce)").matches;let W=0,H=0,D=1,parts=[],running=false,next=0;
+const COLS=["#f6dc96","#e9c46a","#ffffff","#ff8fa3","#8fd3ff","#b8f2c8"];
+function size(){D=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*D;H=cv.height=innerHeight*D}
+function burstAt(x,y,n=1,big=false){if(still)return;for(let k=0;k<n;k++){const cx0=(x+(k?(Math.random()-.5)*innerWidth*.7:0))*D,cy0=(y+(k?(Math.random()-.5)*innerHeight*.35:0))*D,col=COLS[(Math.random()*COLS.length)|0],m=big&&!k?110:60;
+  setTimeout(()=>{for(let i=0;i<m;i++){const a=Math.random()*6.283,s=(Math.random()*.7+.4)*(big&&!k?6:4)*D;parts.push({x:cx0,y:cy0,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c:i%7?col:"#fff"})}loop()},k*260)}}
+function loop(){if(running)return;running=true;requestAnimationFrame(step)}
+function step(ts){cx.globalCompositeOperation="destination-out";cx.fillStyle="rgba(0,0,0,.22)";cx.fillRect(0,0,W,H);cx.globalCompositeOperation="lighter";
+  for(const p of parts){p.vx*=.975;p.vy=p.vy*.975+.05*D;p.x+=p.vx;p.y+=p.vy;p.l-=.011;cx.globalAlpha=Math.max(p.l,0);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,1.8*D,0,6.283);cx.fill()}
+  cx.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+  if(ts>next&&!document.hidden){next=ts+2600+Math.random()*2600;burstAt(innerWidth*(.15+Math.random()*.7),innerHeight*(.1+Math.random()*.3))}
+  requestAnimationFrame(step)}
+size();addEventListener("resize",size);if(!still){next=performance.now()+900;loop()}
+}
+</script>
+</body>
+</html>
